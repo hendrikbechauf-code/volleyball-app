@@ -6,7 +6,7 @@ Spielauswertung, Mannschaftskasse und Liga-Infos. Erster Verein: TuS Esingen (HV
 ## Technik
 
 - App: React Native mit [Expo](https://docs.expo.dev) und Expo Router, TypeScript
-- Backend: Supabase (Postgres, Login, Row Level Security), Region eu-west-1 (Irland)
+- Backend: Supabase (Postgres, Login, Row Level Security), Region Frankfurt (eu-central-1)
 - Datenbankschema: `supabase/migrations/`
 
 ## Starten

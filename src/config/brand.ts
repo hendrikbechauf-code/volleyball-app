@@ -14,8 +14,8 @@ const fallback: Brand = {
   name: 'TuS Esingen Volleyball',
   primaryColor: '#0B5CAD',
   leagueUrl: 'https://hvbv.sams-server.de',
-  supabaseUrl: 'https://dtujgrdffeyredelgdjq.supabase.co',
-  supabasePublishableKey: 'sb_publishable_zasNOBnHso_FtiE8ZbKpHA_VJIkUCc4',
+  supabaseUrl: 'https://tcpvzlpqyezrjspgoilt.supabase.co',
+  supabasePublishableKey: 'sb_publishable_GskD1f3n9YZR4O_2AB710w_rsFQo3iO',
 };
 
 /** Die Marke, mit der die App gebaut wurde (siehe brand.config.js). */
