@@ -1,87 +1,116 @@
 import { useState } from 'react';
 
-import { Button, ErrorText, Field } from '@/components/form';
+import { Button, Chips, ErrorText, Field } from '@/components/form';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { brand } from '@/config/brand';
 import { supabase } from '@/lib/supabase';
 
-/** Anmeldung ohne Passwort: E-Mail eingeben, 6-stelligen Code aus der Mail eintippen. */
+type Mode = 'login' | 'register';
+
+/** Anmeldung und Registrierung mit E-Mail und Passwort. */
 export function LoginScreen() {
+  const [mode, setMode] = useState<Mode>('login');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
-  async function sendCode() {
+  async function submit() {
     setError(null);
+    setInfo(null);
     const address = email.trim().toLowerCase();
     if (!address.includes('@')) {
       setError('Bitte eine gültige E-Mail-Adresse eingeben.');
       return;
     }
-    setBusy(true);
-    const { error } = await supabase.auth.signInWithOtp({ email: address, options: { shouldCreateUser: true } });
-    setBusy(false);
-    if (error) {
-      setError(`Code konnte nicht gesendet werden: ${error.message}`);
+    if (password.length < 8) {
+      setError('Das Passwort muss mindestens 8 Zeichen haben.');
       return;
     }
-    setEmail(address);
-    setStep('code');
-  }
+    if (mode === 'register' && !name.trim()) {
+      setError('Bitte deinen Namen eingeben.');
+      return;
+    }
 
-  async function verify() {
-    setError(null);
     setBusy(true);
-    const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' });
+    if (mode === 'login') {
+      const { error } = await supabase.auth.signInWithPassword({ email: address, password });
+      setBusy(false);
+      if (error) {
+        setError(
+          error.message.toLowerCase().includes('not confirmed')
+            ? 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der Mail.'
+            : 'E-Mail oder Passwort stimmt nicht.',
+        );
+      }
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: address,
+      password,
+      options: { data: { display_name: name.trim() } },
+    });
     setBusy(false);
     if (error) {
-      setError('Der Code stimmt nicht oder ist abgelaufen.');
+      setError(`Registrierung fehlgeschlagen: ${error.message}`);
+      return;
+    }
+    if (!data.session) {
+      // E-Mail-Bestätigung ist im Projekt aktiv
+      setInfo(
+        'Fast geschafft: Wir haben dir eine Mail geschickt. Tippe auf den Link darin und melde dich danach hier an.',
+      );
+      setMode('login');
     }
   }
 
   return (
     <Screen title={brand.name}>
-      {step === 'email' ? (
-        <Card title="Anmelden">
+      <Chips
+        options={[
+          { value: 'login', label: 'Anmelden' },
+          { value: 'register', label: 'Neu registrieren' },
+        ]}
+        value={mode}
+        onChange={(m) => {
+          setMode(m);
+          setError(null);
+        }}
+      />
+      <Card title={mode === 'login' ? 'Anmelden' : 'Konto anlegen'}>
+        {mode === 'register' ? (
+          <Field label="Name" value={name} onChangeText={setName} autoComplete="name" placeholder="Vor- und Nachname" />
+        ) : null}
+        <Field
+          label="E-Mail"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          placeholder="name@beispiel.de"
+        />
+        <Field
+          label="Passwort"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          placeholder="mindestens 8 Zeichen"
+          onSubmitEditing={submit}
+        />
+        <ErrorText>{error}</ErrorText>
+        {info ? (
           <ThemedText type="small" themeColor="textSecondary">
-            Wir schicken dir einen Code per E-Mail. Ein Passwort brauchst du nicht.
+            {info}
           </ThemedText>
-          <Field
-            label="E-Mail"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            placeholder="name@beispiel.de"
-            onSubmitEditing={sendCode}
-          />
-          <ErrorText>{error}</ErrorText>
-          <Button title="Code senden" onPress={sendCode} busy={busy} />
-        </Card>
-      ) : (
-        <Card title="Code eingeben">
-          <ThemedText type="small" themeColor="textSecondary">
-            Wir haben einen Code an {email} geschickt.
-          </ThemedText>
-          <Field
-            label="Code"
-            value={code}
-            onChangeText={setCode}
-            keyboardType="number-pad"
-            autoComplete="one-time-code"
-            placeholder="123456"
-            maxLength={8}
-            onSubmitEditing={verify}
-          />
-          <ErrorText>{error}</ErrorText>
-          <Button title="Anmelden" onPress={verify} busy={busy} disabled={code.trim().length < 6} />
-          <Button title="Andere E-Mail" variant="secondary" onPress={() => setStep('email')} />
-        </Card>
-      )}
+        ) : null}
+        <Button title={mode === 'login' ? 'Anmelden' : 'Registrieren'} onPress={submit} busy={busy} />
+      </Card>
     </Screen>
   );
 }
