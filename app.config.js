@@ -17,6 +17,8 @@ module.exports = ({ config }) => {
         name: brand.name,
         primaryColor: brand.primaryColor,
         leagueUrl: brand.leagueUrl,
+        supabaseUrl: brand.supabaseUrl,
+        supabasePublishableKey: brand.supabasePublishableKey,
       },
     },
   };
