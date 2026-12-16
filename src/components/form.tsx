@@ -1,5 +1,5 @@
 import { type ComponentProps } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { brand } from '@/config/brand';
@@ -82,4 +82,36 @@ const styles = StyleSheet.create({
   primaryText: { color: '#ffffff' },
   dim: { opacity: 0.6 },
   error: { color: '#C62828' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  chip: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.one + 2, borderRadius: Spacing.three },
 });
+
+type ChipsProps<T extends string> = {
+  options: { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T) => void;
+};
+
+/** Auswahl als Reihe von Knöpfen (eine Option aktiv). */
+export function Chips<T extends string>({ options, value, onChange }: ChipsProps<T>) {
+  const theme = useTheme();
+  return (
+    <View style={styles.chips}>
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            onPress={() => onChange(o.value)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            style={[styles.chip, { backgroundColor: active ? brand.primaryColor : theme.background }]}>
+            <ThemedText type="small" style={active ? styles.primaryText : undefined}>
+              {o.label}
+            </ThemedText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
