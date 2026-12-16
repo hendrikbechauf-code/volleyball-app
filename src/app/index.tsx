@@ -1,9 +1,10 @@
 import { Card, Screen } from '@/components/screen';
-import { brand } from '@/config/brand';
+import { useSession } from '@/lib/session';
 
 export default function StartScreen() {
+  const { current } = useSession();
   return (
-    <Screen title={brand.name}>
+    <Screen title={current?.team?.name ?? 'Start'}>
       <Card title="Nächster Termin">Hier erscheint der nächste Termin mit Zu- und Absage.</Card>
       <Card title="Offene Antworten">Termine, auf die du noch nicht geantwortet hast.</Card>
       <Card title="Dein Kassenstand">Dein aktueller Saldo in der Mannschaftskasse.</Card>
