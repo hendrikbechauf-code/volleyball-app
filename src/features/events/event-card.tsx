@@ -7,6 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { brand } from '@/config/brand';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { MatchReport } from '@/features/match/match-report';
 
 import {
   eventKindLabels,
@@ -29,11 +30,15 @@ type Props = {
   teamSize: number;
   onChanged: () => void;
   onDelete?: () => void;
+  teamId?: string;
+  canEdit?: boolean;
 };
 
-export function EventCard({ event, membershipId, teamSize, onChanged, onDelete }: Props) {
+export function EventCard({ event, membershipId, teamSize, onChanged, onDelete, teamId, canEdit = false }: Props) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
+  const [report, setReport] = useState(false);
+  const isMatch = event.kind === 'league_match' || event.kind === 'cup_match' || event.kind === 'tournament';
   const [busy, setBusy] = useState<RsvpStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -117,6 +122,13 @@ export function EventCard({ event, membershipId, teamSize, onChanged, onDelete }
               </View>
             ) : null,
           )}
+          {isMatch && teamId ? (
+            <Pressable onPress={() => setReport(true)} accessibilityRole="button">
+              <ThemedText type="smallBold" style={{ color: brand.primaryColor }}>
+                Spielbericht öffnen
+              </ThemedText>
+            </Pressable>
+          ) : null}
           {onDelete ? (
             <Pressable onPress={onDelete} accessibilityRole="button">
               <ThemedText type="small" style={{ color: brand.primaryColor }}>
@@ -125,6 +137,16 @@ export function EventCard({ event, membershipId, teamSize, onChanged, onDelete }
             </Pressable>
           ) : null}
         </View>
+      ) : null}
+      {isMatch && teamId && report ? (
+        <MatchReport
+          visible={report}
+          onClose={() => setReport(false)}
+          eventId={event.id}
+          eventTitle={event.title}
+          teamId={teamId}
+          canEdit={canEdit}
+        />
       ) : null}
     </ThemedView>
   );

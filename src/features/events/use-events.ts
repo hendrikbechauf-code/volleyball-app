@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { loadUpcomingEvents, type TeamEvent } from './api';
 
 /** Kommende Termine und Teamgröße laden; reload() nach Änderungen aufrufen. */
-export function useUpcomingEvents(teamId: string | undefined) {
+export function useUpcomingEvents(teamId: string | undefined, past = false) {
   const [events, setEvents] = useState<TeamEvent[]>([]);
   const [teamSize, setTeamSize] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -15,7 +15,7 @@ export function useUpcomingEvents(teamId: string | undefined) {
     if (!teamId) return;
     try {
       const [list, size] = await Promise.all([
-        loadUpcomingEvents(teamId),
+        loadUpcomingEvents(teamId, past),
         supabase
           .from('memberships')
           .select('id', { count: 'exact', head: true })
@@ -30,7 +30,7 @@ export function useUpcomingEvents(teamId: string | undefined) {
     } finally {
       setLoading(false);
     }
-  }, [teamId]);
+  }, [teamId, past]);
 
   useEffect(() => {
     reload();

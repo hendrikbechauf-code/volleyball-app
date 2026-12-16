@@ -33,20 +33,21 @@ export type TeamEvent = {
   }[];
 };
 
-/** Kommende Termine (ab heute früh) eines Teams, mit allen Antworten. */
-export async function loadUpcomingEvents(teamId: string) {
+/** Kommende (ab heute früh) oder vergangene Termine eines Teams, mit allen Antworten. */
+export async function loadUpcomingEvents(teamId: string, past = false) {
   const since = new Date();
   since.setHours(0, 0, 0, 0);
-  const { data, error } = await supabase
+  let query = supabase
     .from('events')
     .select(
       'id, kind, title, starts_at, ends_at, location, rsvp_deadline, ' +
         'rsvps(membership_id, status, reason, membership:memberships(profile:profiles(display_name)))',
     )
-    .eq('team_id', teamId)
-    .gte('starts_at', since.toISOString())
-    .order('starts_at')
-    .limit(50);
+    .eq('team_id', teamId);
+  query = past
+    ? query.lt('starts_at', since.toISOString()).order('starts_at', { ascending: false })
+    : query.gte('starts_at', since.toISOString()).order('starts_at');
+  const { data, error } = await query.limit(50);
   if (error) throw error;
   return (data as unknown as TeamEvent[] | null) ?? [];
 }

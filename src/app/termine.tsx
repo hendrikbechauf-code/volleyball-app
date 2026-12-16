@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Button, ErrorText } from '@/components/form';
+import { Button, Chips, ErrorText } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { deleteEvent } from '@/features/events/api';
@@ -11,7 +11,8 @@ import { hasRole, useSession } from '@/lib/session';
 
 export default function TermineScreen() {
   const { current, session } = useSession();
-  const { events, teamSize, loading, error, reload } = useUpcomingEvents(current?.team_id);
+  const [past, setPast] = useState(false);
+  const { events, teamSize, loading, error, reload } = useUpcomingEvents(current?.team_id, past);
   const [creating, setCreating] = useState(false);
   const canEdit = hasRole(current, 'admin', 'trainer');
 
@@ -31,10 +32,18 @@ export default function TermineScreen() {
           }}
         />
       ) : null}
+      <Chips
+        options={[
+          { value: 'next', label: 'Kommende' },
+          { value: 'past', label: 'Vergangene' },
+        ]}
+        value={past ? 'past' : 'next'}
+        onChange={(v) => setPast(v === 'past')}
+      />
       <ErrorText>{error}</ErrorText>
       {!loading && events.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Keine kommenden Termine.
+          {past ? 'Keine vergangenen Termine.' : 'Keine kommenden Termine.'}
         </ThemedText>
       ) : null}
       {events.map((e) => (
@@ -44,6 +53,8 @@ export default function TermineScreen() {
           membershipId={current.id}
           teamSize={teamSize}
           onChanged={reload}
+          teamId={current.team_id}
+          canEdit={canEdit}
           onDelete={canEdit ? () => deleteEvent(e.id).then(reload) : undefined}
         />
       ))}

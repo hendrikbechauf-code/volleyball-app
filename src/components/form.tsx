@@ -11,7 +11,7 @@ export function Field(props: ComponentProps<typeof TextInput> & { label: string 
   const { label, style, ...rest } = props;
   return (
     <>
-      <ThemedText type="smallBold">{label}</ThemedText>
+      {label ? <ThemedText type="smallBold">{label}</ThemedText> : null}
       <TextInput
         placeholderTextColor={theme.textSecondary}
         style={[
